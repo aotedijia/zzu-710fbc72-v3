@@ -192,7 +192,9 @@ def resolve_fonts(raw_blob: str, theme_fonts: Dict[str, str], override: str = ""
         if ea_desired and (not installed or ea_desired in installed):
             ea_font = ea_desired
         else:
-            for cand in ("Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "Source Han Sans SC", "Microsoft YaHei", "SimHei"):
+            import os
+            cands = ("Microsoft YaHei", "SimHei", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "Source Han Sans SC") if (not installed and os.name == "nt") else ("Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "Source Han Sans SC", "Microsoft YaHei", "SimHei")
+            for cand in cands:
                 if not installed or cand in installed:
                     ea_font = cand
                     break
@@ -665,6 +667,8 @@ def migrate_deck(
                     for r in p.runs:
                         set_run_font(r, lat_font, ea_font)
                         r.font.size = Pt(t_pt)
+                        if body_ink_hex == "#FFFFFF":
+                            r.font.color.rgb = c_body_ink
             sub_ph = next(
                 (ph for ph in slide.placeholders if ph.placeholder_format.idx not in kept_phs and any(k in str(ph.placeholder_format.type).upper() for k in ("SUBTITLE", "BODY", "OBJECT"))),
                 None,
@@ -679,6 +683,8 @@ def migrate_deck(
                     for r in p.runs:
                         set_run_font(r, lat_font, ea_font)
                         r.font.size = Pt(18.0)
+                        if body_ink_hex == "#FFFFFF":
+                            r.font.color.rgb = c_muted
             remove_unused_body_placeholders(slide, kept_phs)
         else:
             content_top = 1.35
@@ -699,6 +705,8 @@ def migrate_deck(
                         set_run_font(r, lat_font, ea_font)
                         r.font.size = Pt(t_pt)
                         r.font.bold = True
+                        if body_ink_hex == "#FFFFFF":
+                            r.font.color.rgb = c_body_ink
                 t_bottom = (t_sh.top + t_sh.height) / EMU_PER_INCH
                 content_top = max(1.18, min(1.75, t_bottom + 0.14))
             else:
